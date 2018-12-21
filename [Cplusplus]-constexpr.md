@@ -15,6 +15,11 @@ float z = 42.11f;`
 constexpr float zoo = z + 3.2f; // error, 식에 상수값이 있어야합니다.`
 constexpr float goo = 11.2f;`
 constexpr float hoo = goo + 4.4f; // OK
+------------------------------------------------
+constexpr int _arraySize = 3;
+std::array<int, _arraySize> tmp;  // OK
+const int _arraySize = 5;
+std::array<int, _arraySize> tmp;  // error!
 ```
 2. constexpr은 함수, 생성자에서도 사용 가능하다.
 ```
