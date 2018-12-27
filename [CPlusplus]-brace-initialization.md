@@ -41,4 +41,44 @@ int sum(x+y+z); // ok
 int sum3 = x+y+z; // ok
 ```
 ### {} 초기화 사용의 단점
-* auto와 같이 사용할 때 조심해야함. auto를 사용하면 추론이 발생하기 때문.
+* auto와 {}를 같이 사용할 때 조심해야함. auto를 사용하면 추론이 발생하기 때문.
+* ex) auto x = {1}; -> 이 경우 x를 std::initial_list로 추론함.
+* 아래의 예제코드에도 { } braces initializer를 std::initializer_list로 추론함으로써 문제가 발생할 수 있음.
+```c++
+class Widget {
+public:
+  Widget(int i, bool b); // 1번 생성자
+  Widget(int i, double d); // 2번 생성자
+  Widget(std::initializer_list<long double> il); // 3번 생성자
+  Operator float() const;
+  ...
+};
+
+Widget w1(10, true); // -> 1번 생성자 호출
+Widget w2{10, true}; // 10과 true가 long double로 묵시적 형변환이 일어나면서 3번 생성자 호출
+Widget w3(10, 5.0);  // -> 2번 생성자 호출
+Widget w4{10, 5.0};  // 10과 5.0가 long double로 묵시적 형변환이 일어나면서 3번 생성자 호출
+Widget w5(w4);       // copy constructor 호출
+Widget w6{w4};       // call braces initializer 호출 -> std::initializer_list constructor 호출 -> 복사생성자 호출
+Widget w7(std::move(w4)); // move constructor 호출
+Widget w8{std::move(w4)}; // std::initializer_list constructor 호출 -> move constructor 호출.
+```
+여기까진 문제가 없지만 아래의 케이스에서 축소변환으로 인해 문제가 발생할 수 있다.
+```c++
+class Widget {
+public:
+  ...
+  Widget(std::initial_list<bool> il); // bool을 T타입으로 가짐.
+  ...
+};
+
+Widget w{10, 5.0};  // -> compiler error. double에서 bool로 축소변환 되기때문에.
+class Widget {
+public:
+  Widget(int i, bool b);  //1번 생성자
+  Widget(int i, double d); // 2번 생성자
+  Widget(std::initializer_list<std::string> il);
+  ...
+};
+
+Widget w{10, 5.0}; // double to string으로 형변환 불가능, but 2번 생성자를 찾아서 호출하기 때문에 컴파일 에러 x
