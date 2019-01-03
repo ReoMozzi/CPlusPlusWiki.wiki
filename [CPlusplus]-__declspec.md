@@ -31,6 +31,8 @@ __declspec(dllimport) DWORD __stdcall no_no_stdcall(DWORD);
 0x01000000 : CALL 0X12340000;
 0x12340000 : JMP DWROD PTR[0x56780000];
 ...
-0x56780000 : real function address(IAT 주소)
+0x56780000 : real function address(IAT : Import Address Table 주소)
 ```
-* 위의 코드에서 컴파일러는 myFunc을 참조하는 것이 아니라 __imp__MyFunc을 참조하는 코드를 만들어 놓음.
+* 위의 코드에서 컴파일러는 `myFunc`을 참조하는 것이 아니라 `__imp__MyFunc`을 참조하는 코드(Stub Code)를 만들어 놓음.
+* 이후 링커는 함수 이름에 붙어있는 `__imp__` prefix를 보고 외부 DLL에 존재하는 함수를 직접 호출한다는 사실을 알게됨.
+* `__imp__`는 컴파일러가 붙여줌. 
